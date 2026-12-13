@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>nohi ご予約</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{--gold:#a37a2c;--gold-l:#e9dcc0;--ink:#2b2418;--sub:#7a6f5e;--bg:#fbf8f2;--line:#e8dfcf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.6}
+header{text-align:center;padding:22px 16px 10px}
+header .logo{font-family:"Hiragino Mincho ProN",serif;font-size:28px;letter-spacing:.2em;color:var(--gold)}
+header p{margin:4px 0 0;color:var(--sub);font-size:13px}
+main{padding:0 16px 120px;max-width:520px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.card h2 .req{font-size:11px;color:#fff;background:var(--gold);border-radius:4px;padding:1px 6px}
+.card h2 .opt{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+.note{font-size:12px;color:var(--sub);margin:6px 0 0}
+input[type=date],input[type=text],select,textarea{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{min-height:80px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{flex:1 1 calc(33% - 8px);min-width:90px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
+.chips span small{display:block;font-size:11px;color:var(--sub)}
+.chips input:checked+span{border-color:var(--gold);background:var(--gold-l);font-weight:700}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
+.err{color:#b3261e;font-size:13px;margin-top:6px;display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(251,248,242,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar button{display:block;width:100%;max-width:520px;margin:0 auto;font-size:17px;font-weight:700;padding:15px;border:0;border-radius:12px;background:var(--gold);color:#fff}
+.bar button:disabled{opacity:.5}
+.done{display:none;text-align:center;padding:60px 24px}
+.done .big{font-size:20px;font-weight:700;margin-bottom:10px}
+.done a{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:10px;background:var(--gold);color:#fff;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">nohi</div>
+  <p>ご予約リクエスト ・ 時間はすべてバリ時間（日本より1時間遅れ）</p>
+</header>
+
+<main id="form">
+  <div class="card">
+    <h2>希望日 <span class="req">必須</span></h2>
+    <input type="date" id="date">
+    <p class="note">nohiは12月25日（金）オープンです。12/25以降の日程をお選びください。</p>
+    <div class="err" id="e-date">希望日を選んでください</div>
+  </div>
+
+  <div class="card">
+    <h2>時間 <span class="req">必須</span></h2>
+    <select id="time"></select>
+    <div class="err" id="e-time">時間を選んでください</div>
+  </div>
+
+  <div class="card">
+    <h2>コース <span class="req">必須</span></h2>
+    <div class="chips" id="course">
+      <label><input type="radio" name="course" value="70分"><span>70分<small>500,000ルピア</small></span></label>
+      <label><input type="radio" name="course" value="100分"><span>100分<small>700,000ルピア</small></span></label>
+      <label><input type="radio" name="course" value="150分"><span>150分<small>1,000,000ルピア</small></span></label>
+    </div>
+    <p class="note">料金はお一人様。施術後のシャワーは20分です。</p>
+    <div class="err" id="e-course">コースを選んでください</div>
+  </div>
+
+  <div class="card">
+    <h2>人数 <span class="req">必須</span></h2>
+    <div class="chips" id="people">
+      <label><input type="radio" name="people" value="1名"><span>1名</span></label>
+      <label><input type="radio" name="people" value="2名"><span>2名</span></label>
+      <label><input type="radio" name="people" value="3名"><span>3名</span></label>
+      <label><input type="radio" name="people" value="4名"><span>4名</span></label>
+      <label><input type="radio" name="people" value="5名"><span>5名</span></label>
+      <label><input type="radio" name="people" value="6名以上（相談）"><span>6名以上<small>ご相談</small></span></label>
+    </div>
+    <div class="err" id="e-people">人数を選んでください</div>
+  </div>
+
+  <div class="card">
+    <h2>代表者のお名前 <span class="req">必須</span></h2>
+    <input type="text" id="name" autocomplete="name" placeholder="例 山田 花子">
+    <div class="err" id="e-name">お名前を入れてください</div>
+  </div>
+
+  <div class="card">
+    <h2>ほかの候補日時 <span class="opt">任意</span></h2>
+    <div class="row2">
+      <input type="date" id="date2">
+      <select id="time2"></select>
+    </div>
+    <p class="note">ご希望の時間が埋まっていた時に、こちらでご案内します。</p>
+  </div>
+
+  <div class="card">
+    <h2>ご要望・ご質問 <span class="opt">任意</span></h2>
+    <textarea id="memo" placeholder="例 帰国日なので、スーツケースを預けたいです"></textarea>
+  </div>
+</main>
+
+<div class="done" id="done">
+  <div class="big">送信しました🌿</div>
+  <div>トークにご予約の内容が届いています。<br>お店から、確定のご連絡をします。</div>
+</div>
+
+<div class="done" id="fallback">
+  <div class="big">もう一歩です</div>
+  <div>下のボタンでLINEのトークが開きます。<br>入力した内容が入っているので、そのまま送信してください。</div>
+  <a id="fallback-link" href="#">LINEで送る</a>
+</div>
+
+<div class="bar" id="bar"><button id="send">この内容で送る</button></div>
+
+<script>
+// LINE Developers で作った LIFF アプリの ID（エンドポイントはこのページ）
+const LIFF_ID = "";
+const BASIC_ID = "@818zxliz";
+const OPEN_DAY = "2026-12-25";
+const W = ["日","月","火","水","木","金","土"];
+
+// 時間の選択肢：8:00〜19:30（150分でも22:00の閉店に収まる）
+function fillTimes(sel, optional){
+  sel.innerHTML = (optional ? '<option value="">時間</option>' : '<option value="">選んでください</option>');
+  for(let m = 8*60; m <= 19*60+30; m += 30){
+    const t = Math.floor(m/60) + ":" + String(m%60).padStart(2,"0");
+    sel.insertAdjacentHTML("beforeend", `<option value="${t}">${t}</option>`);
+  }
+}
+fillTimes(document.getElementById("time"), false);
+fillTimes(document.getElementById("time2"), true);
+
+// 選べる最初の日：バリの今日とオープン日の遅い方
+const baliToday = new Date(Date.now() + 8*3600e3).toISOString().slice(0,10);
+const minDay = baliToday > OPEN_DAY ? baliToday : OPEN_DAY;
+for(const id of ["date","date2"]) document.getElementById(id).min = minDay;
+
+function md(d){ // 2026-12-27 → 12/27（日）
+  const [y,m,day] = d.split("-").map(Number);
+  return `${m}/${day}（${W[new Date(Date.UTC(y,m-1,day)).getUTCDay()]}）`;
+}
+const val = id => document.getElementById(id).value.trim();
+const radio = n => (document.querySelector(`input[name=${n}]:checked`)||{}).value || "";
+
+function build(){
+  let ok = true;
+  const show = (id, bad) => { document.getElementById("e-"+id).style.display = bad ? "block" : "none"; if(bad) ok = false; };
+  const date = val("date"), time = val("time"), course = radio("course"), people = radio("people"), name = val("name");
+  show("date", !date || date < minDay); show("time", !time); show("course", !course); show("people", !people); show("name", !name);
+  if(!ok){ document.querySelector(".err[style*=block]").scrollIntoView({behavior:"smooth", block:"center"}); return null; }
+  const d2 = val("date2"), t2 = val("time2"), memo = val("memo");
+  const alt = d2 ? md(d2) + (t2 ? " " + t2 : "") : "なし";
+  // 「【予約リクエスト】」の文字で、自動返信とタグが動く
+  let text = "【予約リクエスト】\n\n" +
+    `希望日：${md(date)}\n時間：${time}（バリ時間）\nコース：${course}\n人数：${people}\n代表者のお名前：${name}\nほかの候補日時：${alt}`;
+  if(memo) text += `\n\nご要望・ご質問：\n${memo}`;
+  return text;
+}
+
+function finish(id){
+  document.getElementById("form").style.display = "none";
+  document.getElementById("bar").style.display = "none";
+  document.getElementById(id).style.display = "block";
+  window.scrollTo(0,0);
+}
+
+function fallback(text){
+  document.getElementById("fallback-link").href =
+    "https://line.me/R/oaMessage/" + encodeURIComponent(BASIC_ID) + "/?" + encodeURIComponent(text);
+  finish("fallback");
+}
+
+let ready = false;
+if(LIFF_ID && window.liff){
+  liff.init({liffId: LIFF_ID}).then(() => {
+    ready = true;
+    if(liff.isLoggedIn()){
+      liff.getProfile().then(p => { const n = document.getElementById("name"); if(!n.value) n.placeholder = "例 " + p.displayName; }).catch(()=>{});
+    }
+  }).catch(()=>{});
+}
+
+document.getElementById("send").addEventListener("click", async () => {
+  const text = build();
+  if(!text) return;
+  const btn = document.getElementById("send");
+  btn.disabled = true; btn.textContent = "送信しています…";
+  // LINEのトークから開いた時は、お客様の名前でトークに送る（月の通数を使わない）
+  if(ready && liff.isInClient() && liff.getContext() && ["utou","room","group"].includes(liff.getContext().type)){
+    try{
+      await liff.sendMessages([{type:"text", text}]);
+      finish("done");
+      setTimeout(() => liff.closeWindow(), 2500);
+      return;
+    }catch(e){ /* 送れなければ下の方法へ */ }
+  }
+  fallback(text);
+});
+</script>
+</body>
+</html>
