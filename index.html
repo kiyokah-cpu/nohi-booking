@@ -50,7 +50,7 @@ textarea{min-height:80px}
     <h2>コース <span class="req">必須</span></h2>
     <div class="chips" id="course">
       <label><input type="radio" name="course" value="70"><span>70分<small>500,000ルピア</small></span></label>
-      <label><input type="radio" name="course" value="100"><span>100分<small>700,000ルピア</small></span></label>
+      <label><input type="radio" name="course" value="100"><span>100分<small>750,000ルピア</small></span></label>
       <label><input type="radio" name="course" value="150"><span>150分<small>1,000,000ルピア</small></span></label>
     </div>
     <p class="note">料金はお一人様。施術後のシャワーは20分です。</p>
@@ -200,7 +200,7 @@ $("send").addEventListener("click", async () => {
       btn.disabled = false; btn.textContent = "この内容で予約する";
       return;
     }
-    const price = {"70":500000,"100":700000,"150":1000000}[v.course] * Number(v.people);
+    const price = {"70":500000,"100":750000,"150":1000000}[v.course] * Number(v.people);
     const lines = [`予約番号：${res.id}`, `日時：${md(v.date)} ${v.time}〜（バリ時間）`, `コース：${v.course}分`, `人数：${v.people}名`,
       `料金の目安：${price.toLocaleString("ja-JP")}ルピア` + (v.people > 1 ? `（お一人様${(price / v.people).toLocaleString("ja-JP")}ルピア）` : ""),
       `お名前：${v.name}`, tripLine].filter(Boolean);
